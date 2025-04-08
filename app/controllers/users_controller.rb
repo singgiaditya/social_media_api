@@ -1,16 +1,16 @@
 class UsersController < ApplicationController
-  before_action :set_user, only: %i[ show update destroy ]
+  before_action :set_user, only: %i[ show update destroy avatar ]
 
   # GET /users
   def index
     @users = User.all
 
-    render json: @users
+    render_success("Data found", { users: @users.as_json })
   end
 
   # GET /users/1
   def show
-    render json: @user
+    render_success("Data found", { user: @user })
   end
 
   # POST /users
@@ -18,24 +18,30 @@ class UsersController < ApplicationController
     @user = User.new(user_params)
 
     if @user.save
-      render json: @user, status: :created, location: @user
+      render_success("Data found", { user: @user }, :created)
     else
-      render json: @user.errors, status: :unprocessable_entity
+      render_error(@user.errors.full_messages)
     end
   end
 
   # PATCH/PUT /users/1
   def update
     if @user.update(user_params)
-      render json: @user
+      render_success("Successfully update user", { user: @user })
     else
-      render json: @user.errors, status: :unprocessable_entity
+      render_error(@user.errors.full_messages)
     end
   end
 
   # DELETE /users/1
   def destroy
     @user.destroy!
+    render_success("Successfully delete user", { user: @user })
+  end
+
+  def avatar
+    @user.avatar.attach(user_params[:avatar])
+    render_success("Successfully attach avatar", { user: @user })
   end
 
   private
@@ -46,6 +52,6 @@ class UsersController < ApplicationController
 
     # Only allow a list of trusted parameters through.
     def user_params
-      params.expect(user: [ :email, :name, :password_digest, :photo_profile ])
+      params.permit(:email, :name, :password, :avatar)
     end
 end
